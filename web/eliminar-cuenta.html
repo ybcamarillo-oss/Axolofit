@@ -4,54 +4,119 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Eliminar mi cuenta · AxoloFit</title>
-<meta name="description" content="Cómo eliminar tu cuenta de AxoloFit y todos tus datos." />
+<meta name="description" content="Elimina tu cuenta de AxoloFit y todos tus datos." />
 <style>
-  :root { --tinta:#3A3550; --suave:#8C84A3; --lila:#F3ECFF; --rosa:#E79FAE; }
+  :root { --tinta:#3A3550; --suave:#8C84A3; --lila:#F3ECFF; --rosa:#E79FAE; --peligro:#D64D6B; }
   * { box-sizing:border-box }
   body { margin:0; background:var(--lila); color:var(--tinta);
          font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
          line-height:1.6; padding:24px }
-  main { max-width:680px; margin:0 auto; background:#fff; border-radius:24px; padding:32px 28px;
+  main { max-width:620px; margin:0 auto; background:#fff; border-radius:24px; padding:30px 26px;
          box-shadow:0 8px 30px rgba(60,40,90,.08) }
-  h1 { font-size:26px; margin:0 0 4px }
-  h2 { font-size:18px; margin:28px 0 8px }
-  p, li { font-size:16px }
-  ol, ul { padding-left:20px }
-  .nota { background:#FDEAF2; border-radius:16px; padding:14px 16px; margin-top:24px; font-size:15px }
+  h1 { font-size:25px; margin:0 0 6px }
+  h2 { font-size:17px; margin:26px 0 8px }
+  p, li, label { font-size:16px }
+  ul { padding-left:20px }
+  label { display:block; font-weight:600; margin:14px 0 6px }
+  input { width:100%; padding:13px 14px; font-size:16px; border:1.5px solid #E6E1F2;
+          border-radius:14px; background:#FBF9FF; color:var(--tinta) }
+  input:focus { outline:none; border-color:#B9A7E8 }
+  button { width:100%; margin-top:18px; padding:15px; font-size:16px; font-weight:700;
+           border:0; border-radius:16px; background:var(--peligro); color:#fff; cursor:pointer }
+  button[disabled] { opacity:.5; cursor:not-allowed }
+  .ghost { background:#F1EDFA; color:var(--tinta); margin-top:10px }
+  .nota { background:#FDEAF2; border-radius:16px; padding:14px 16px; margin-top:22px; font-size:15px }
+  .msg { margin-top:16px; padding:13px 15px; border-radius:14px; font-size:15px; display:none }
+  .err { background:#FDE8EC; color:#99263F }
+  .ok { background:#E7F7EE; color:#1E6B45 }
+  .oculto { display:none }
   a { color:#7C5CFF }
-  footer { text-align:center; color:var(--suave); font-size:13px; margin-top:24px }
+  footer { text-align:center; color:var(--suave); font-size:13px; margin-top:22px }
 </style>
 </head>
 <body>
 <main>
   <h1>Eliminar mi cuenta de AxoloFit</h1>
-  <p>Puedes borrar tu cuenta y todos tus datos cuando quieras. Hay dos maneras.</p>
-
-  <h2>Desde la app (inmediato)</h2>
-  <ol>
-    <li>Abre AxoloFit y entra a <strong>Ajustes</strong>.</li>
-    <li>Toca <strong>Eliminar mi cuenta y mis datos</strong>.</li>
-    <li>Escribe <strong>ELIMINAR</strong> para confirmar.</li>
-  </ol>
-  <p>Tu cuenta y tus datos se borran en ese momento y la sesión se cierra.</p>
-
-  <h2>Si ya desinstalaste la app</h2>
-  <p>Escríbenos a <a href="mailto:yaracdev@gmail.com?subject=Eliminar%20mi%20cuenta%20de%20AxoloFit">yaracdev@gmail.com</a> desde el mismo correo con el que te registraste, con el asunto “Eliminar mi cuenta”. Verificamos que seas la persona titular y borramos la cuenta en un plazo máximo de 30 días.</p>
+  <p>Aquí puedes borrar tu cuenta y todos tus datos tú misma, sin esperar a nadie. También puedes hacerlo dentro de la app, en Ajustes.</p>
 
   <h2>Qué se borra</h2>
   <ul>
     <li>Tu cuenta y tu correo de acceso.</li>
-    <li>Tu perfil (nombre, edad, sexo, peso, estatura, medidas y metas).</li>
-    <li>Tu registro de comidas y tu historial de peso y de composición corporal.</li>
+    <li>Tu perfil: nombre, edad, sexo, peso, estatura, medidas y metas.</li>
+    <li>Tu registro de comidas y tu historial de peso y composición corporal.</li>
     <li>Tu Axo: color, ropa, accesorios, nivel, racha y premios.</li>
     <li>Tus puntajes de los juegos.</li>
   </ul>
-  <p>No se conserva ninguna copia de tus datos personales después del borrado. Si existiera algún registro necesario por obligación legal o de seguridad, se conserva solo el tiempo que la ley exija y después se elimina.</p>
+
+  <div id="form">
+    <h2>Entra con tu cuenta</h2>
+    <p>Necesitamos comprobar que la cuenta es tuya.</p>
+    <label for="correo">Correo</label>
+    <input id="correo" type="email" autocomplete="email" placeholder="tucorreo@ejemplo.com" />
+    <label for="clave">Contraseña</label>
+    <input id="clave" type="password" autocomplete="current-password" placeholder="Tu contraseña" />
+    <label for="confirma">Escribe ELIMINAR para confirmar</label>
+    <input id="confirma" type="text" autocapitalize="characters" placeholder="ELIMINAR" />
+    <button id="btn" disabled>Eliminar mi cuenta para siempre</button>
+    <button id="olvide" class="ghost" type="button">Olvidé mi contraseña</button>
+  </div>
+
+  <div id="msg" class="msg"></div>
 
   <div class="nota">
     El borrado es permanente y no se puede deshacer. Si solo quieres dejar de recibir avisos, puedes apagarlos en Ajustes sin borrar tu cuenta.
   </div>
+
+  <h2>¿Problemas para entrar?</h2>
+  <p>Escríbenos a <a href="mailto:yaracdev@gmail.com?subject=Eliminar%20mi%20cuenta%20de%20AxoloFit">yaracdev@gmail.com</a> desde el mismo correo con el que te registraste, con el asunto “Eliminar mi cuenta”. Verificamos que seas la persona titular y la borramos en un plazo máximo de 30 días.</p>
 </main>
 <footer>AxoloFit · Ricky Rabbit Dev Studio</footer>
+
+<script type="module">
+  import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+  const sb = createClient('https://lxenslqgcmkonkhbvfhl.supabase.co', 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imx4ZW5zbHFnY21rb25raGJ2ZmhsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODE0MDcyMjQsImV4cCI6MjA5Njk4MzIyNH0.w062y4j9GPUdAGAIh8x8vXX6EYBTKknY0c5_MhyP5OI');
+
+  const $ = (id) => document.getElementById(id);
+  const msg = $('msg');
+  const decir = (texto, tipo) => {
+    msg.textContent = texto;
+    msg.className = 'msg ' + tipo;
+    msg.style.display = 'block';
+  };
+  const listo = () => {
+    $('btn').disabled = !($('correo').value.trim() && $('clave').value && $('confirma').value.trim().toUpperCase() === 'ELIMINAR');
+  };
+  ['correo', 'clave', 'confirma'].forEach((id) => $(id).addEventListener('input', listo));
+
+  $('olvide').addEventListener('click', async () => {
+    const correo = $('correo').value.trim();
+    if (!correo) return decir('Escribe primero tu correo.', 'err');
+    const { error } = await sb.auth.resetPasswordForEmail(correo);
+    if (error) return decir('No pude enviar el correo: ' + error.message, 'err');
+    decir('Te envié un correo para cambiar tu contraseña. Revisa tu bandeja y tu carpeta de spam.', 'ok');
+  });
+
+  $('btn').addEventListener('click', async () => {
+    $('btn').disabled = true;
+    decir('Comprobando tu cuenta...', 'ok');
+    const { error: eLogin } = await sb.auth.signInWithPassword({
+      email: $('correo').value.trim(),
+      password: $('clave').value,
+    });
+    if (eLogin) {
+      $('btn').disabled = false;
+      return decir('No pude entrar con esos datos. Revisa el correo y la contraseña.', 'err');
+    }
+    const { error } = await sb.rpc('eliminar_mi_cuenta');
+    if (error) {
+      await sb.auth.signOut();
+      $('btn').disabled = false;
+      return decir('No se pudo borrar la cuenta (detalle: ' + error.message + '). Escríbenos a yaracdev@gmail.com y lo hacemos por ti.', 'err');
+    }
+    await sb.auth.signOut();
+    $('form').classList.add('oculto');
+    decir('Listo. Tu cuenta y todos tus datos fueron eliminados. Gracias por haber cuidado a tu Axo.', 'ok');
+  });
+</script>
 </body>
 </html>
