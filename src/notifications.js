@@ -104,6 +104,29 @@ export async function programarAvisos(nombre = 'Axo') {
   });
 }
 
+// Aviso de racha en riesgo: solo se programa si HOY todavía no se registró nada.
+// Se llama al abrir la app y cada vez que se registra comida, así nunca llega de más.
+const ID_RACHA = 'axo-racha-riesgo';
+export async function avisoRachaEnRiesgo(nombre = 'Axo', racha = 0, yaRegistroHoy = false) {
+  if (web) return;
+  try {
+    await Notifications.cancelScheduledNotificationAsync(ID_RACHA);
+  } catch (e) {}
+  if (yaRegistroHoy || racha < 1) return;
+  const cuando = new Date();
+  cuando.setHours(21, 0, 0, 0);
+  if (cuando <= new Date()) return; // ya pasaron las 9 de la noche
+  await asegurarCanal();
+  await Notifications.scheduleNotificationAsync({
+    identifier: ID_RACHA,
+    content: {
+      title: `Tu racha de ${racha} ${racha === 1 ? 'día' : 'días'} te espera 🔥`,
+      body: `Hoy aún no hemos comido juntos. Con un registro chiquito, ${nombre} y tu racha siguen contigo.`,
+    },
+    trigger: { type: T.DATE, date: cuando, channelId: CANAL },
+  });
+}
+
 // Para probar: llega un aviso en 5 segundos (cierra o minimiza la app para verlo en la barra).
 export async function avisoDePrueba(nombre = 'Axo') {
   if (web) return;

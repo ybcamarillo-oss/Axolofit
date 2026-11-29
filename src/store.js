@@ -5,7 +5,7 @@ import * as Haptics from 'expo-haptics';
 import { sb } from './supabase';
 import { DEMO, computeProfile, BACKGROUNDS, SKINS_REGALO, MENU_DB, MEAL_SPLIT, PHRASES, AXO_REACCIONES, PREMIOS_RACHA, PREMIOS_MEDICION } from './data';
 import { hoyLocal, genWeek, genDay, cambioParecido, lunesDe } from './plan';
-import { estadoAvisos, pedirAvisos, programarAvisos, cancelarAvisos } from './notifications';
+import { estadoAvisos, pedirAvisos, programarAvisos, cancelarAvisos, avisoRachaEnRiesgo } from './notifications';
 
 // "Cerebro" de la app: todo el estado y las acciones, pasado de la PWA.
 // Las pantallas solo leen de aquí con useApp() y llaman a estas funciones.
@@ -275,6 +275,11 @@ export function AppProvider({ children }) {
       estadoAvisos().then((est) => {
         setAvisos(est);
         if (est === 'activados') programarAvisos(perfil.nombre || 'Axo').catch(() => {});
+        // La racha en riesgo se programa aparte, porque depende de si ya registró hoy
+        if (est === 'activados') {
+          const comioHoy = (comidas || []).some((c) => c.fecha === hoy);
+          avisoRachaEnRiesgo(perfil.nombre || 'Axo', axo?.racha || 0, comioHoy).catch(() => {});
+        }
       });
     } catch (e) {
       localListo.current = true;
@@ -457,6 +462,8 @@ export function AppProvider({ children }) {
     setRachaMax(nuevoMax);
     setEscudos(nuevosEscudos);
     if (userId) sb.from('axo_state').update({ racha_max: nuevoMax, escudos: nuevosEscudos }).eq('id', userId).then(() => {});
+    // Ya registró hoy: se cancela el aviso de racha en riesgo
+    avisoRachaEnRiesgo(petName, nuevaRacha, true).catch(() => {});
     if (ganoEscudo) luego(() => showToast('🛡️ ¡Ganaste un escudo de racha! Cubre un día que no puedas'), 3500);
     // Premios de racha larga: coronita de flores, aura dorada y corona real
     const premio = PREMIOS_RACHA.find((pr) => nuevaRacha >= pr.dias && !skins.includes(pr.k));
