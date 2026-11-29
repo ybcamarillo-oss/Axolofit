@@ -27,9 +27,9 @@
         "expo-splash-screen",
         {
           "image": "./assets/splash-icon.png",
-          "imageWidth": 180,
+          "imageWidth": 260,
           "resizeMode": "contain",
-          "backgroundColor": "#FCEDE2"
+          "backgroundColor": "#F3ECFF"
         }
       ],
       [
@@ -47,6 +47,12 @@
           "cameraPermission": "AxoloFit usa la cámara para que tomes foto de tu comida y la IA calcule sus calorías.",
           "photosPermission": "AxoloFit usa tus fotos para que elijas una imagen de tu comida y la IA calcule sus calorías.",
           "microphonePermission": false
+        }
+      ],
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "AxoloFit usa la cámara para analizar la foto de tu comida."
         }
       ]
     ],

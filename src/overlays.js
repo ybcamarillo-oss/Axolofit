@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { View, Text, Pressable, TextInput, Image, Dimensions, StyleSheet, Modal } from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
+import CamaraPlato from './components/CamaraPlato';
 import Animated, { useSharedValue, useAnimatedStyle, withRepeat, withTiming, withDelay, Easing } from 'react-native-reanimated';
 import { useApp } from './store';
 import { GEMINI_PROXY } from './supabase';
@@ -207,6 +208,7 @@ function BorrarCuenta({ a, close }) {
 
 /* ---------- Foto del plato ---------- */
 function Photo({ a }) {
+  const [camara, setCamara] = useState(false);
   const [etapa, setEtapa] = useState('inicial');
   const [img, setImg] = useState(null);
   const [resultado, setResultado] = useState(null);
@@ -252,13 +254,25 @@ function Photo({ a }) {
     a.showToast('✅ ' + resultado.nombre + ' registrado');
   };
 
+  if (camara)
+    return (
+      <CamaraPlato
+        onCerrar={() => setCamara(false)}
+        onFoto={(foto) => {
+          setCamara(false);
+          setImg(foto.uri);
+          analizarFoto(foto.base64);
+        }}
+      />
+    );
+
   return (
     <Sheet onClose={() => a.setOverlay(null)}>
       {etapa === 'inicial' && (
         <>
           <Titulo>✨ Foto de tu plato</Titulo>
           <Muted sm style={{ marginBottom: 12 }}>Toma o sube una foto de tu comida y la IA estima los macros.</Muted>
-          <Btn big label="📷 Tomar foto" onPress={() => elegir(true)} />
+          <Btn big label="📷 Tomar foto" onPress={() => setCamara(true)} />
           <Btn kind="feature" big label="🖼️ Elegir de mi galería" onPress={() => elegir(false)} style={{ marginTop: 8 }} />
           {error && <Text style={{ fontFamily: F.body, color: '#E05C5C', fontSize: 13, marginTop: 8 }}>{error}</Text>}
         </>
