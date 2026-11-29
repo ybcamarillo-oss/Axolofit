@@ -232,7 +232,10 @@ function Photo({ a }) {
         if (!p.granted) return setError('Necesito permiso para usar la cámara. Actívalo en los ajustes del teléfono o elige una foto de tu galería.');
       }
       const opts = { mediaTypes: ['images'], quality: 0.5, base64: true };
-      const r = camara ? await ImagePicker.launchCameraAsync(opts) : await ImagePicker.launchImageLibraryAsync(opts);
+      // La cámara abre con la trasera: la foto es del plato, no de la persona
+      const r = camara
+        ? await ImagePicker.launchCameraAsync({ ...opts, cameraType: ImagePicker.CameraType.back })
+        : await ImagePicker.launchImageLibraryAsync(opts);
       if (r.canceled || !r.assets?.[0]) return;
       const as = r.assets[0];
       if (!as.base64) return setError('No pude leer esa foto. Intenta con otra.');
