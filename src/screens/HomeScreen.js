@@ -18,6 +18,14 @@ export default function HomeScreen() {
   const insets = useSafeAreaInsets();
   const { petName, targets, totals, vasos, streak, level, xp, log, viewDate, celebrated, eating, kissing, hungry, abandonado, diasAbandono, weekEaten, darkBg, avisos } = a;
   const hoy = hoyLocal();
+  // Las sugerencias se ajustan a lo que te queda del día: nunca ofrecer un platón si ya te pasaste.
+  const restan = Math.max(0, Math.round(targets.objetivoDeficit - totals.kcal));
+  const sugeridos = useMemo(() => {
+    if (restan <= 0) return [];
+    const caben = FOODS.filter((f) => f.kcal <= restan);
+    const ordenados = [...caben].sort((x, y) => y.p / Math.max(1, y.kcal) - x.p / Math.max(1, x.kcal));
+    return ordenados.slice(0, 4);
+  }, [restan]);
   // frase tranquila de Axo: cambia sola, sin pedirle nada a la persona
   const idle = useMemo(() => AXO_IDLE[Math.floor(Math.random() * AXO_IDLE.length)], [hoy, a.computedEvo]);
   const weekDates = semanaDe();
@@ -159,12 +167,15 @@ export default function HomeScreen() {
         <Btn kind="feature" label="🍽️ Menú del día · generar" onPress={() => a.setOverlay('menu')} style={{ marginBottom: 9 }} />
         <Btn kind="feature" label="📅 Ver plan semanal" onPress={() => a.setScreen('semana')} style={{ marginBottom: 12 }} />
 
-        {!celebrated && (
+        {!celebrated && restan > 0 && (
           <Card>
             <CardH>✨ ¿Se te antoja algo más?</CardH>
-            <Muted sm>Registra lo que comas fuera del plan — todo suma a tu conteo del día.</Muted>
-            {['pozole', 'pechuga', 'frijol', 'pastor'].map((id) => {
-              const f = FOODS.find((x) => x.id === id);
+            <Muted sm>
+              {restan > 0
+                ? 'Te quedan ' + restan + ' kcal hoy. Estas opciones te caben:'
+                : 'Registra lo que comas fuera del plan — todo suma a tu conteo del día.'}
+            </Muted>
+            {sugeridos.map((f) => {
               return (
                 <Row key={id}>
                   <Text style={s.rowTxt}>
@@ -177,6 +188,16 @@ export default function HomeScreen() {
                 </Row>
               );
             })}
+          </Card>
+        )}
+
+        {!celebrated && restan <= 0 && (
+          <Card>
+            <CardH>🌙 Ya cubriste tus calorías de hoy</CardH>
+            <Muted sm>
+              Si te da hambre, algo ligero y que no te deje con antojo: un vaso de agua, un té, una fruta o unas verduras
+              con limón. Y si comiste de más, no pasa nada: mañana seguimos. Lo que cuenta es la mayoría de los días.
+            </Muted>
           </Card>
         )}
 
