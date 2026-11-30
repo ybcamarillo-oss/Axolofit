@@ -33,7 +33,7 @@ function Vitrina() {
         <View style={{ flexDirection: 'row', alignItems: 'center' }}>
           <View style={{ flex: 1, alignItems: 'center' }}>
             <Text style={{ fontFamily: F.display, fontSize: 40, color: C.ink }}>{streak}</Text>
-            <Muted sm>{streak === 1 ? 'día seguido' : 'días seguidos'}</Muted>
+            <Muted sm>{streak === 1 ? 'día registrando' : 'días registrando'}</Muted>
           </View>
           <View style={s.divisor} />
           <View style={{ flex: 1, alignItems: 'center' }}>
@@ -47,6 +47,10 @@ function Vitrina() {
           </View>
         </View>
         <Muted sm style={{ textAlign: 'center', marginTop: 10 }}>
+          🔥 La racha cuenta los días seguidos en los que registraste lo que comiste, no los días que llevas con la app:
+          de esos llevas {a.diasConAxo} desde que empezaste.
+        </Muted>
+        <Muted sm style={{ textAlign: 'center', marginTop: 6 }}>
           📏 Te mediste {medSemanas} {medSemanas === 1 ? 'semana' : 'semanas'}. Pesarte y medirte es solo información para llevar mejor control: da igual si el número sube o baja, lo que cuenta es registrarlo.
         </Muted>
         <Muted sm style={{ textAlign: 'center', marginTop: 6 }}>

@@ -56,6 +56,7 @@ export function AppProvider({ children }) {
   const [ultimoDia, setUltimoDia] = useState(null);
   const [medSemanas, setMedSemanas] = useState(0); // semanas en las que se midió (solo cuenta el acto, no el número)
   const [medUltSem, setMedUltSem] = useState(null);
+  const [diaUno, setDiaUno] = useState(null); // primer día con la app, para contar «Día N con Axo»
   const [rachaMax, setRachaMax] = useState(0); // récord personal: se queda guardado aunque la racha se rompa
   const [escudos, setEscudos] = useState(0); // escudos de racha (máx. 2): cubren un día fallado
   const [skinsUnlocked, setSkinsUnlocked] = useState([]);
@@ -250,6 +251,17 @@ export function AppProvider({ children }) {
           setUltimoDia(ultDia);
         }
         setEscudos(escudosHoy);
+        // Día 1 con la app: lo más antiguo entre la cuenta, el primer peso y lo guardado en el teléfono
+        try {
+          const clave = 'axo_dia_uno_' + uid;
+          const guardado = await AsyncStorage.getItem(clave);
+          const cands = [guardado, perfil?.created_at ? String(perfil.created_at).slice(0, 10) : null, pesos?.[0]?.fecha].filter(Boolean);
+          const ini = cands.length ? cands.sort()[0] : hoy;
+          setDiaUno(ini);
+          if (guardado !== ini) AsyncStorage.setItem(clave, ini).catch(() => {});
+        } catch (e) {
+          setDiaUno(hoy);
+        }
         setMedSemanas(axo.med_semanas || 0);
         setMedUltSem(axo.med_ult_sem || null);
         setSkinsUnlocked(axo.skins ? axo.skins.split(',').filter(Boolean) : []);
@@ -743,7 +755,8 @@ export function AppProvider({ children }) {
   const value = {
     userId, phase, setPhase, screen, setScreen, overlay, setOverlay, toast, showToast,
     profile, setProfile, petName, pet, updatePet, targets, tieneAxo,
-    level, xp, addXp, streak, rachaMax, escudos, ultimoDia, reaccion, ultimoAxo, medSemanas, medUltSem, skinsReales: skinsUnlocked, skinsUnlocked: [...skinsUnlocked, ...PRUEBA_SKINS.filter((k) => !skinsUnlocked.includes(k))], desbloquear, regaloSkin, setRegaloSkin, evoNueva, setEvoNueva,
+    level, xp, addXp, streak, rachaMax, escudos, ultimoDia, reaccion, ultimoAxo, diaUno,
+    diasConAxo: diaUno ? Math.max(1, Math.round((new Date(hoyLocal() + 'T12:00:00') - new Date(diaUno + 'T12:00:00')) / 86400000) + 1) : 1, medSemanas, medUltSem, skinsReales: skinsUnlocked, skinsUnlocked: [...skinsUnlocked, ...PRUEBA_SKINS.filter((k) => !skinsUnlocked.includes(k))], desbloquear, regaloSkin, setRegaloSkin, evoNueva, setEvoNueva,
     best, recordBest, log, totals, vasos, addAgua, setWater, viewDate, setViewDate,
     pesoActual, pesoHist, registrarPeso, composicion, registrarComposicion, totalComidas,
     prefs, setPrefs, toggleEvitar, weekPlan, weekEaten, toggleEaten, swapMeal, regenDay, regenWeek,

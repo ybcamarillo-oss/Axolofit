@@ -55,8 +55,9 @@ export default function HomeScreen() {
   return (
     <LinearGradient colors={[a.bg.from, a.bg.to]} style={{ flex: 1, paddingTop: insets.top }}>
       <View style={s.top}>
-        <View style={s.pill}>
-          <Text style={s.pillTxt}>🔥 {streak} días</Text>
+        <View style={[s.pill, { flexDirection: 'column', alignItems: 'flex-start', paddingVertical: 5 }]}>
+          <Text style={s.pillTxt}>🔥 {streak} {streak === 1 ? 'día' : 'días'}</Text>
+          <Text style={s.pillSub}>registrando · día {a.diasConAxo} con {petName}</Text>
         </View>
         <View style={[s.pill, { gap: 8 }]}>
           <Text style={s.pillTxt}>Nivel {level}</Text>
@@ -276,6 +277,7 @@ export default function HomeScreen() {
 const s = StyleSheet.create({
   top: { flexDirection: 'row', justifyContent: 'space-between', paddingHorizontal: 16, paddingVertical: 8 },
   pill: { flexDirection: 'row', alignItems: 'center', backgroundColor: '#ffffffd9', borderRadius: 20, paddingHorizontal: 13, paddingVertical: 7, ...sombra },
+  pillSub: { fontFamily: F.body, fontSize: 10, color: C.muted, marginTop: -1 },
   pillTxt: { fontFamily: F.displaySemi, fontSize: 14, color: C.ink },
   xpTrack: { width: 54, height: 7, borderRadius: 4, backgroundColor: '#0000000f', overflow: 'hidden' },
   xpFill: { height: '100%', borderRadius: 4, backgroundColor: C.pink },
