@@ -195,7 +195,7 @@ export default function HomeScreen() {
             </Muted>
             {sugeridos.map((f) => {
               return (
-                <Row key={id}>
+                <Row key={f.id}>
                   <Text style={s.rowTxt}>
                     {f.n}
                     <Text style={s.rowSub}> · {f.kcal} kcal · {f.p}g prot</Text>
