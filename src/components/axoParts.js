@@ -667,7 +667,7 @@ export function Frente({ g, outfit = 'ninguno', brazos = 'abajo' }) {
 }
 
 /* ---------- OJOS y BOCA (carita nueva) ---------- */
-const arco = (cx, cy) => `M${cx - 9} ${cy + 3} Q${cx} ${cy - 9} ${cx + 9} ${cy + 3}`;
+const arco = (cx, cy) => `M${cx - 12} ${cy + 4} Q${cx} ${cy - 12} ${cx + 12} ${cy + 4}`;
 
 function OjoGrande({ cx, cy, r = 13, iris, aro }) {
   const k = r / 13;
@@ -694,8 +694,10 @@ export function Ojos({ g, mood }) {
   if (mood === 'come' || mood === 'amor') {
     c = (
       <G>
-        <Path d={arco(xi, f.y + 2)} stroke={INK} strokeWidth={3.6} fill="none" strokeLinecap="round" />
-        <Path d={arco(xd, f.y + 2)} stroke={INK} strokeWidth={3.6} fill="none" strokeLinecap="round" />
+        <Path d={arco(xi, f.y + 2)} stroke={INK} strokeWidth={6.4} fill="none" strokeLinecap="round" />
+        <Path d={arco(xd, f.y + 2)} stroke={INK} strokeWidth={6.4} fill="none" strokeLinecap="round" />
+        {/* pestañitas para que se lea como ojito cerrado y no se pierda sobre cuerpos claros */}
+        <Path d={`M${xi - 12} ${f.y + 6} l-5 3 M${xi - 9} ${f.y + 1} l-5 -1 M${xd + 12} ${f.y + 6} l5 3 M${xd + 9} ${f.y + 1} l5 -1`} stroke={INK} strokeWidth={3.4} strokeLinecap="round" />
       </G>
     );
   } else if (mood === 'triste') {
