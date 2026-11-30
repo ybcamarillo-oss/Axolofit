@@ -144,9 +144,9 @@ function Voice({ a, inicial = '' }) {
         <>
           <Titulo>✨ ¿Qué comiste?</Titulo>
           <Muted sm style={{ marginBottom: 12 }}>Descríbelo como quieras: “una taza de papaya con yogurt”, “dos tacos de canasta con agua de jamaica”…</Muted>
+          <Btn big label="Analizar con IA ✨" onPress={analizar} disabled={!texto.trim()} style={{ marginBottom: 10 }} />
           <TextInput value={texto} onChangeText={setTexto} placeholder={EJEMPLOS_COMIDA[ejIdx]} placeholderTextColor={C.gray} multiline autoFocus style={[area, { minHeight: 90 }]} />
           {error && <Text style={{ fontFamily: F.body, color: '#E05C5C', fontSize: 13, marginTop: 6 }}>{error}</Text>}
-          <Btn big label="Analizar con IA ✨" onPress={analizar} disabled={!texto.trim()} style={{ marginTop: 10 }} />
         </>
       )}
       {etapa === 'cargando' && <Pensando a={a} texto="Calculando macros…" />}
