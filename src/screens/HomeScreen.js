@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import React, { useMemo, useState } from 'react';
 import { View, Text, Pressable, ScrollView, StyleSheet } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -28,7 +28,13 @@ export default function HomeScreen() {
   }, [restan]);
   // frase tranquila de Axo: cambia sola, sin pedirle nada a la persona
   const idle = useMemo(() => AXO_IDLE[Math.floor(Math.random() * AXO_IDLE.length)], [hoy, a.computedEvo]);
-  const weekDates = semanaDe();
+  // Semanas hacia atrás: 0 = esta semana, 1 = la pasada, etc.
+  const [semAtras, setSemAtras] = useState(0);
+  const weekDates = useMemo(() => {
+    const base = new Date();
+    base.setDate(base.getDate() - semAtras * 7);
+    return semanaDe(base);
+  }, [semAtras]);
 
   const frase = a.naciendo
     ? '¡' + petName + ' está naciendo! ✨'
@@ -62,7 +68,10 @@ export default function HomeScreen() {
 
       <ScrollView contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 110 + insets.bottom }} showsVerticalScrollIndicator={false}>
         {/* semana */}
-        <View style={{ flexDirection: 'row', gap: 6, marginBottom: 10 }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, marginBottom: 10 }}>
+          <Pressable onPress={() => setSemAtras(semAtras + 1)} hitSlop={8} style={s.flecha}>
+            <Text style={[s.flechaTxt, darkBg && { color: '#fff' }]}>‹</Text>
+          </Pressable>
           {weekDates.map((d, i) => {
             const dStr = hoyLocal(d);
             const sel = dStr === viewDate;
@@ -74,7 +83,15 @@ export default function HomeScreen() {
               </Pressable>
             );
           })}
+          <Pressable onPress={() => setSemAtras(Math.max(0, semAtras - 1))} disabled={semAtras === 0} hitSlop={8} style={s.flecha}>
+            <Text style={[s.flechaTxt, darkBg && { color: '#fff' }, semAtras === 0 && { opacity: 0.25 }]}>›</Text>
+          </Pressable>
         </View>
+        {semAtras > 0 && (
+          <Muted sm style={{ textAlign: 'center', marginBottom: 6, color: darkBg ? '#ffffffcc' : C.muted }}>
+            {semAtras === 1 ? 'Semana pasada' : 'Hace ' + semAtras + ' semanas'} · toca › para volver a hoy
+          </Muted>
+        )}
         {viewDate !== hoy && (
           <Muted sm style={{ textAlign: 'center', marginBottom: 6, color: darkBg ? '#ffffffcc' : C.muted }}>
             📅 Viendo {fmtFecha(viewDate)} — puedes registrar lo que comiste ese día
@@ -262,6 +279,8 @@ const s = StyleSheet.create({
   pillTxt: { fontFamily: F.displaySemi, fontSize: 14, color: C.ink },
   xpTrack: { width: 54, height: 7, borderRadius: 4, backgroundColor: '#0000000f', overflow: 'hidden' },
   xpFill: { height: '100%', borderRadius: 4, backgroundColor: C.pink },
+  flecha: { paddingHorizontal: 2, paddingVertical: 8 },
+  flechaTxt: { fontFamily: F.display, fontSize: 24, color: C.muted, marginTop: -4 },
   day: { flex: 1, alignItems: 'center', gap: 1, paddingVertical: 8, borderRadius: 14, backgroundColor: '#fff' },
   stage: { alignItems: 'center', justifyContent: 'flex-end', minHeight: 330, marginTop: 4 },
   bubble: { fontFamily: F.bodyBold, fontSize: 14.5, color: C.ink, backgroundColor: '#fff', borderRadius: 18, paddingHorizontal: 16, paddingVertical: 9, marginBottom: 6, overflow: 'hidden', textAlign: 'center', maxWidth: '92%' },
