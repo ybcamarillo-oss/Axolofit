@@ -38,7 +38,15 @@ const MSGS = {
   'Password should be at least 6 characters': 'La contraseña debe tener al menos 6 caracteres.',
   'Unable to validate email address: invalid format': 'El email no es válido.',
   'Email not confirmed': 'Confirma tu email antes de entrar (revisa tu correo).',
+  'Signups not allowed for otp': 'No encontramos una cuenta con ese correo. Revisa que esté bien escrito o crea una cuenta nueva.',
+  'User not found': 'No encontramos una cuenta con ese correo. Revisa que esté bien escrito o crea una cuenta nueva.',
+  'Token has expired or is invalid': 'El código ya venció o no es correcto. Pide uno nuevo.',
+  'New password should be different from the old password.': 'La contraseña nueva debe ser distinta a la anterior.',
+  'Email rate limit exceeded': 'Se enviaron demasiados correos seguidos. Espera unos minutos y vuelve a intentar.',
+  'email rate limit exceeded': 'Se enviaron demasiados correos seguidos. Espera unos minutos y vuelve a intentar.',
 };
+// Cualquier error de Supabase se muestra en español; si llega uno desconocido, un mensaje amable
+const enEspanol = (m) => MSGS[m] || (/rate limit/i.test(m || '') ? MSGS['Email rate limit exceeded'] : /network|fetch/i.test(m || '') ? 'Sin conexión. Revisa tu internet e intenta de nuevo.' : 'Algo salió mal (' + m + '). Intenta de nuevo.');
 
 const Marco = ({ children }) => {
   const insets = useSafeAreaInsets();
@@ -100,7 +108,7 @@ export default function AuthScreen() {
         else await handleAuth(data.user, nombre);
       }
     } catch (e) {
-      setError(MSGS[e.message] || e.message);
+      setError(enEspanol(e.message));
     }
     setCargando(false);
   };
@@ -114,7 +122,7 @@ export default function AuthScreen() {
       if (e) throw e;
       setResetEnviado(true);
     } catch (e) {
-      setError(e.message);
+      setError(enEspanol(e.message));
     }
     setCargando(false);
   };
@@ -144,7 +152,7 @@ export default function AuthScreen() {
       // el código ya inició la sesión: entramos directo
       await handleAuth(data.user, null);
     } catch (e) {
-      setError(e.message);
+      setError(enEspanol(e.message));
     }
     setCargando(false);
   };
