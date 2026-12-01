@@ -23,7 +23,7 @@
   input:focus { outline:none; border-color:#B9A7E8 }
   button { width:100%; margin-top:18px; padding:15px; font-size:16px; font-weight:700;
            border:0; border-radius:16px; background:var(--peligro); color:#fff; cursor:pointer }
-  button[disabled] { opacity:.5; cursor:not-allowed }
+  button[disabled] { opacity:.35; cursor:not-allowed; background:#B9B3C9 }
   .ghost { background:#F1EDFA; color:var(--tinta); margin-top:10px }
   .nota { background:#FDEAF2; border-radius:16px; padding:14px 16px; margin-top:22px; font-size:15px }
   .msg { margin-top:16px; padding:13px 15px; border-radius:14px; font-size:15px; display:none }
@@ -58,6 +58,7 @@
     <label for="confirma">Escribe ELIMINAR para confirmar</label>
     <input id="confirma" type="text" autocapitalize="characters" placeholder="ELIMINAR" />
     <button id="btn" disabled>Eliminar mi cuenta para siempre</button>
+    <p id="falta" style="font-size:14px;color:#8C84A3;text-align:center;margin:8px 0 0"></p>
     <button id="olvide" class="ghost" type="button">Olvidé mi contraseña</button>
   </div>
 
@@ -72,46 +73,52 @@
 </main>
 <footer>AxoloFit · Ricky Rabbit Dev Studio</footer>
 
-<script type="module">
-  import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
-  const sb = createClient('https://lxenslqgcmkonkhbvfhl.supabase.co', 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imx4ZW5zbHFnY21rb25raGJ2ZmhsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODE0MDcyMjQsImV4cCI6MjA5Njk4MzIyNH0.w062y4j9GPUdAGAIh8x8vXX6EYBTKknY0c5_MhyP5OI');
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+  var $ = function (id) { return document.getElementById(id); };
+  var msg = $('msg');
+  function decir(texto, tipo) { msg.textContent = texto; msg.className = 'msg ' + tipo; msg.style.display = 'block'; }
+  var sb = null;
+  try {
+    sb = window.supabase.createClient('https://lxenslqgcmkonkhbvfhl.supabase.co', 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imx4ZW5zbHFnY21rb25raGJ2ZmhsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODE0MDcyMjQsImV4cCI6MjA5Njk4MzIyNH0.w062y4j9GPUdAGAIh8x8vXX6EYBTKknY0c5_MhyP5OI');
+  } catch (e) {
+    decir('No se pudo cargar la página por completo. Revisa tu conexión y recarga, o escríbenos a yaracdev@gmail.com.', 'err');
+  }
 
-  const $ = (id) => document.getElementById(id);
-  const msg = $('msg');
-  const decir = (texto, tipo) => {
-    msg.textContent = texto;
-    msg.className = 'msg ' + tipo;
-    msg.style.display = 'block';
-  };
-  const listo = () => {
-    $('btn').disabled = !($('correo').value.trim() && $('clave').value && $('confirma').value.trim().toUpperCase() === 'ELIMINAR');
-  };
-  ['correo', 'clave', 'confirma'].forEach((id) => $(id).addEventListener('input', listo));
+  // El botón se activa solo cuando están los tres datos; mientras, se explica qué falta
+  function listo() {
+    var correo = $('correo').value.trim(), clave = $('clave').value, conf = $('confirma').value.trim().toUpperCase();
+    var falta = !correo ? 'Escribe tu correo.' : !clave ? 'Escribe tu contraseña.' : conf !== 'ELIMINAR' ? 'Escribe ELIMINAR en el último campo para activar el botón.' : '';
+    $('btn').disabled = !!falta || !sb;
+    $('falta').textContent = falta;
+  }
+  ['correo', 'clave', 'confirma'].forEach(function (id) { $(id).addEventListener('input', listo); });
+  listo();
 
-  $('olvide').addEventListener('click', async () => {
-    const correo = $('correo').value.trim();
+  $('olvide').addEventListener('click', async function () {
+    var correo = $('correo').value.trim();
     if (!correo) return decir('Escribe primero tu correo.', 'err');
-    const { error } = await sb.auth.resetPasswordForEmail(correo);
-    if (error) return decir('No pude enviar el correo: ' + error.message, 'err');
+    var r = await sb.auth.resetPasswordForEmail(correo);
+    if (r.error) return decir('No pude enviar el correo: ' + r.error.message, 'err');
     decir('Te envié un correo para cambiar tu contraseña. Revisa tu bandeja y tu carpeta de spam.', 'ok');
   });
 
-  $('btn').addEventListener('click', async () => {
+  $('btn').addEventListener('click', async function () {
     $('btn').disabled = true;
-    decir('Comprobando tu cuenta...', 'ok');
-    const { error: eLogin } = await sb.auth.signInWithPassword({
-      email: $('correo').value.trim(),
-      password: $('clave').value,
-    });
-    if (eLogin) {
-      $('btn').disabled = false;
-      return decir('No pude entrar con esos datos. Revisa el correo y la contraseña.', 'err');
+    decir('Comprobando tu cuenta…', 'ok');
+    var login = await sb.auth.signInWithPassword({ email: $('correo').value.trim(), password: $('clave').value });
+    if (login.error) {
+      listo();
+      return decir(/invalid login/i.test(login.error.message)
+        ? 'El correo o la contraseña no son correctos, o no existe una cuenta con ese correo.'
+        : 'No pude entrar (detalle: ' + login.error.message + ').', 'err');
     }
-    const { error } = await sb.rpc('eliminar_mi_cuenta');
-    if (error) {
+    decir('Borrando tu cuenta…', 'ok');
+    var r = await sb.rpc('eliminar_mi_cuenta');
+    if (r.error) {
       await sb.auth.signOut();
-      $('btn').disabled = false;
-      return decir('No se pudo borrar la cuenta (detalle: ' + error.message + '). Escríbenos a yaracdev@gmail.com y lo hacemos por ti.', 'err');
+      listo();
+      return decir('No se pudo borrar la cuenta (detalle: ' + r.error.message + '). Escríbenos a yaracdev@gmail.com y lo hacemos por ti.', 'err');
     }
     await sb.auth.signOut();
     $('form').classList.add('oculto');
